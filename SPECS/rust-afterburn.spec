@@ -7,15 +7,18 @@
 %global crate afterburn
 
 Name:           rust-%{crate}
-Version:        5.3.0
+Version:        5.4.1
 Release:        1%{?dist}
-Summary:        Simple cloud provider agent
+Summary:        Simple cloud provider agent (RHEL CoreOS only)
 
 # Upstream license specification: Apache-2.0
 License:        ASL 2.0
 URL:            https://crates.io/crates/afterburn
 Source0:        %{crates_source}
 Source1:        https://github.com/coreos/%{crate}/releases/download/v%{version}/%{crate}-%{version}-vendor.tar.gz
+# Re-add support for "ec2" and "gce" providers, since RHCOS nodes installed
+# from OCP 4.1 and 4.2 bootimages still call them by those names
+Patch0:         legacy-providers.patch
 
 ExclusiveArch:  %{rust_arches}
 %if 0%{?rhel} && !0%{?eln}
@@ -31,7 +34,12 @@ BuildRequires:  rust-packaging
 BuildRequires:  systemd
 
 %global _description %{expand:
-Simple cloud provider agent.}
+This software is currently only supported on RHEL CoreOS.
+
+Afterburn is a one-shot agent for cloud-like platforms which interacts with
+provider-specific metadata endpoints. It is typically used in conjunction
+with Ignition.
+}
 
 %description %{_description}
 
@@ -139,6 +147,14 @@ cp -a dracut/* %{buildroot}%{dracutmodulesdir}
 %endif
 
 %changelog
+* Mon Feb 06 2023 Benjamin Gilbert <bgilbert@redhat.com> - 5.4.1-1
+- New release
+- Re-add support for "ec2" and "gce" providers (removed in 5.0.0)
+
+* Mon Jan 9 2023 Steven Presti <spresti@redhat.com> - 5.3.0-2
+- Update description and summary to indicate this package is 
+  only supported on RHEL CoreOS.
+
 * Mon May 2 2022 Sohan Kunkerkar <skunkerk@redhat.com> - 5.3.0-1
 - Update to 5.3.0
 
